@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>RENEVY // Voice Link</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#02060d;--panel:rgba(8,24,40,.72);--line:rgba(47,123,255,.34);--cyan:#2f7bff;--blue:#2979ff;--mag:#ff2d55;--red:#ff4d6d;--text:#d6f6ff;--dim:#6f9bb0;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% 20%,#071a40 0%,var(--bg) 62%);color:var(--text);font-family:"Share Tech Mono",ui-monospace,Menlo,Consolas,monospace;display:flex;justify-content:center;padding:18px;overflow-x:hidden;position:relative}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;opacity:.12;mask-image:radial-gradient(circle at 50% 40%,#000 10%,transparent 75%);-webkit-mask-image:radial-gradient(circle at 50% 40%,#000 10%,transparent 75%);pointer-events:none}
+body::after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);pointer-events:none;opacity:.5}
+main{width:100%;max-width:900px;min-height:calc(100dvh - 36px);display:flex;flex-direction:column;gap:14px;position:relative;z-index:1}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px}
+h1{font-family:Orbitron,system-ui,sans-serif;font-size:15px;letter-spacing:.28em;margin:0;color:var(--cyan);text-shadow:0 0 12px var(--cyan)}
+.clock{font-size:12px;color:var(--dim);letter-spacing:.12em}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:11px;letter-spacing:.14em;padding:4px 9px;border:1px solid var(--line);border-radius:3px;color:var(--dim);display:flex;align-items:center;gap:6px}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+.chip.ok{color:var(--text)}
+.chip.ok i{background:#39ff88;box-shadow:0 0 8px #39ff88}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:10px 0}
+#orb{--a:var(--cyan);--b:var(--mag);position:relative;width:min(94vw,54vh,760px);aspect-ratio:1;height:auto;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:50%}
+#orb.listening{--a:var(--mag);--b:var(--cyan)}
+#orb.speaking{--a:var(--cyan);--b:var(--mag)}
+#orb::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,var(--a) 0%,transparent 68%);opacity:.25;animation:glow 3s ease-in-out infinite}
+#orb.listening::before,#orb.speaking::before{opacity:.5}
+.hud{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hud *{transform-origin:100px 100px}
+.c-out{fill:none;stroke:var(--a);stroke-width:2.5;filter:drop-shadow(0 0 6px var(--a))}
+.c-sweep{fill:none;stroke:var(--b);stroke-width:4.5;stroke-linecap:round;stroke-dasharray:130 473;animation:spin 6s linear infinite;filter:drop-shadow(0 0 6px var(--b))}
+.c-rays{fill:none;stroke:var(--b);stroke-width:8;stroke-dasharray:1.4 6.6;opacity:.65;animation:spin 40s linear infinite reverse}
+.c-core{fill:rgba(3,10,28,.92);stroke:var(--a);stroke-width:1.6;filter:drop-shadow(0 0 10px var(--a))}
+.c-tint{fill:var(--a);fill-opacity:.09}
+.ln{transform-box:fill-box;transform-origin:center;animation:eq 2.4s ease-in-out infinite;filter:drop-shadow(0 0 3px var(--a))}
+#orb.listening .ln,#orb.speaking .ln{animation-duration:.55s}
+#orb.listening .c-sweep{animation-duration:1.6s}
+#orb.speaking .c-sweep{animation-duration:3s}
+#orb.listening::after,#orb.speaking::after{content:"";position:absolute;inset:2%;border-radius:50%;border:2px solid var(--a);animation:ripple 1.5s ease-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{50%{transform:scale(1.1)}}
+@keyframes eq{0%,100%{transform:scaleY(.28)}50%{transform:scaleY(1)}}
+@keyframes ripple{from{transform:scale(.85);opacity:.9}to{transform:scale(1.18);opacity:0}}
+#state{font-family:Orbitron,system-ui,sans-serif;font-size:13px;letter-spacing:.35em;color:var(--cyan);text-shadow:0 0 10px var(--cyan)}
+#status{font-size:12px;color:var(--dim);min-height:18px;text-align:center;letter-spacing:.06em;max-width:90%}
+canvas{width:100%;max-width:640px;height:64px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:12px 14px;position:relative;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));backdrop-filter:blur(6px)}
+.panel::before{content:"";position:absolute;left:0;top:0;width:3px;height:100%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.panel.out::before{background:var(--mag);box-shadow:0 0 10px var(--mag)}
+.lbl{font-size:10px;letter-spacing:.3em;color:var(--dim);margin-bottom:6px}
+.txt{font-size:17px;min-height:26px;overflow-wrap:anywhere;line-height:1.35}
+.txt.live::after{content:"▌";color:var(--cyan);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+details summary{cursor:pointer;font-size:11px;letter-spacing:.3em;color:var(--dim);list-style:none}
+details summary::before{content:"+ "}
+details[open] summary::before{content:"− "}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+select,input,button.sm{font:inherit;font-size:13px;padding:9px 10px;background:rgba(0,0,0,.4);color:var(--text);border:1px solid var(--line);border-radius:3px;flex:1;min-width:0}
+button.sm{flex:0 0 auto;cursor:pointer;color:var(--cyan);letter-spacing:.14em}
+button.sm:hover{background:rgba(47,123,255,.16)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>RENEVY</h1>
+    <div class="clock" id="clock">--:--:--</div>
+  </header>
+  <div class="chips" id="chips"></div>
+
+  <section class="stage">
+    <button id="orb" aria-label="Start or stop listening">
+      <svg class="hud" viewBox="0 0 200 200" aria-hidden="true">
+        <defs><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="50" y1="0" x2="150" y2="0"><stop offset="0" style="stop-color:var(--cyan)"/><stop offset="1" style="stop-color:var(--mag)"/></linearGradient></defs>
+        <circle class="c-out" cx="100" cy="100" r="96"/>
+        <circle class="c-sweep" cx="100" cy="100" r="96"/>
+        <circle class="c-rays" cx="100" cy="100" r="84"/>
+        <circle class="c-core" cx="100" cy="100" r="70"/>
+        <circle class="c-tint" cx="100" cy="100" r="70"/>
+        <line class="ln" x1="53.0" y1="94.0" x2="53.0" y2="106.0" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round" style="animation-delay:-0.00s"/>
+        <line class="ln" x1="59.9" y1="90.0" x2="59.9" y2="110.0" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round" style="animation-delay:-0.37s"/>
+        <line class="ln" x1="66.7" y1="85.0" x2="66.7" y2="115.0" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round" style="animation-delay:-0.74s"/>
+        <line class="ln" x1="73.6" y1="79.0" x2="73.6" y2="121.0" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round" style="animation-delay:-1.11s"/>
+        <line class="ln" x1="80.4" y1="72.0" x2="80.4" y2="128.0" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round" style="animation-delay:-1.48s"/>
+        <line class="ln" x1="87.3" y1="65.0" x2="87.3" y2="135.0" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round" style="animation-delay:-1.85s"/>
+        <line class="ln" x1="94.1" y1="59.0" x2="94.1" y2="141.0" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round" style="animation-delay:-2.22s"/>
+        <line class="ln" x1="101.0" y1="54.0" x2="101.0" y2="146.0" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round" style="animation-delay:-0.19s"/>
+        <line class="ln" x1="107.9" y1="59.0" x2="107.9" y2="141.0" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round" style="animation-delay:-0.56s"/>
+        <line class="ln" x1="114.7" y1="65.0" x2="114.7" y2="135.0" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round" style="animation-delay:-0.93s"/>
+        <line class="ln" x1="121.6" y1="72.0" x2="121.6" y2="128.0" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round" style="animation-delay:-1.30s"/>
+        <line class="ln" x1="128.4" y1="79.0" x2="128.4" y2="121.0" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round" style="animation-delay:-1.67s"/>
+        <line class="ln" x1="135.3" y1="85.0" x2="135.3" y2="115.0" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round" style="animation-delay:-2.04s"/>
+        <line class="ln" x1="142.1" y1="90.0" x2="142.1" y2="110.0" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round" style="animation-delay:-0.01s"/>
+        <line class="ln" x1="149.0" y1="94.0" x2="149.0" y2="106.0" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round" style="animation-delay:-0.38s"/>
+        
+      </svg>
+    </button>
+    <div id="state">STANDBY</div>
+    <div id="status">Tap the core to initiate voice link</div>
+    <canvas id="wave" width="840" height="108"></canvas>
+  </section>
+
+  <div class="panel"><div class="lbl">// INPUT STREAM</div><div class="txt" id="heard">Awaiting voice…</div></div>
+  <div class="panel out"><div class="lbl">// RESPONSE</div><div class="txt" id="reply">Awaiting input…</div></div>
+
+  <div class="panel">
+    <details>
+      <summary>SYSTEM CONFIG</summary>
+      <div class="row"><select id="lang"><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="id-ID">Bahasa Indonesia</option></select><select id="voice"></select></div>
+      <div class="row"><input id="manual" type="text" placeholder="Type to test speaker"><button class="sm" id="speakBtn">SPEAK</button></div>
+    </details>
+  </div>
+</main>
+
+<script>
+(function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, synth=window.speechSynthesis;
+  var $=function(i){return document.getElementById(i)};
+  var orb=$('orb'),stateEl=$('state'),statusEl=$('status'),heardEl=$('heard'),replyEl=$('reply'),langSel=$('lang'),voiceSel=$('voice');
+  var mode='idle',listening=false,rec=null,voices=[];
+
+  setInterval(function(){$('clock').textContent=new Date().toLocaleTimeString([], {hour12:false})},1000);
+
+  function chip(t,ok){var d=document.createElement('div');d.className='chip'+(ok?' ok':'');d.innerHTML='<i></i>'+t;$('chips').appendChild(d)}
+  chip('STT',!!SR);chip('TTS',!!synth);chip('SECURE',window.isSecureContext);
+  if(!SR){statusEl.textContent='Speech recognition unsupported. Use Chrome, Edge or Safari.';orb.disabled=true;orb.style.opacity=.4}
+
+  function setMode(m,label){mode=m;orb.className=m==='idle'?'':m;stateEl.textContent=label}
+
+  function loadVoices(){
+    if(!synth)return;voices=synth.getVoices();
+    var w=langSel.value.slice(0,2);voiceSel.innerHTML='';
+    var l=voices.filter(function(v){return v.lang.toLowerCase().indexOf(w)===0});if(!l.length)l=voices;
+    l.forEach(function(v){var o=document.createElement('option');o.value=v.name;o.textContent=v.name+' ('+v.lang+')';voiceSel.appendChild(o)});
+  }
+  if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
+  langSel.addEventListener('change',loadVoices);
+
+  function speak(text,done){
+    if(!synth)return;synth.cancel();
+    var u=new SpeechSynthesisUtterance(text);u.lang=langSel.value;
+    var v=voices.filter(function(x){return x.name===voiceSel.value})[0];if(v){u.voice=v;u.lang=v.lang}
+    u.onstart=function(){setMode('speaking','SPEAKING')};
+    var end=function(){setMode('idle','STANDBY');if(done)done()};
+    u.onend=end;u.onerror=end;synth.speak(u);
+  }
+
+  function start(){
+    if(!SR)return;if(synth)synth.cancel();
+    rec=new SR();rec.lang=langSel.value;rec.interimResults=true;rec.continuous=false;
+    var fin='';
+    rec.onstart=function(){listening=true;setMode('listening','LISTENING');statusEl.textContent='Voice link active. Speak now.';heardEl.classList.add('live')};
+    rec.onresult=function(e){var im='';for(var i=e.resultIndex;i<e.results.length;i++){var t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else im+=t}heardEl.textContent=(fin+im)||'…'};
+    rec.onerror=function(e){statusEl.textContent=({'not-allowed':'Microphone blocked. Allow mic access in browser settings.','service-not-allowed':'Speech service not allowed here.','no-speech':'No voice detected. Try again.','audio-capture':'No microphone found.','network':'Network error: speech recognition needs internet.'}[e.error])||('Error: '+e.error)};
+    rec.onend=function(){
+      listening=false;heardEl.classList.remove('live');var t=fin.trim();
+      if(t){var r='You said: '+t;replyEl.textContent=r;statusEl.textContent='Transmitting response…';speak(r,function(){statusEl.textContent='Tap the core to speak again'})}
+      else{setMode('idle','STANDBY');if(statusEl.textContent.indexOf('active')>-1)statusEl.textContent='Tap the core to speak again'}
+    };
+    try{rec.start()}catch(err){statusEl.textContent='Could not start: '+err.message}
+  }
+  orb.addEventListener('click',function(){listening?rec&&rec.stop():start()});
+  $('speakBtn').addEventListener('click',function(){var t=$('manual').value.trim()||'All systems online.';replyEl.textContent=t;speak(t)});
+
+  // Waveform
+  var cv=$('wave'),cx=cv.getContext('2d'),N=48,amp=[],tt=0;
+  for(var i=0;i<N;i++)amp.push(0);
+  function draw(){
+    tt+=.06;var W=cv.width,H=cv.height,bw=W/N;cx.clearRect(0,0,W,H);
+    var base=mode==='idle'?.05:mode==='listening'?.55:.75;
+    var col=mode==='listening'?'#ff2d55':'#2f7bff';
+    for(var i=0;i<N;i++){
+      var target=base*(.35+.65*Math.abs(Math.sin(tt*1.7+i*.45)*Math.cos(tt*.9+i*.21)))+(mode==='idle'?.03:Math.random()*.12*base);
+      amp[i]+=(target-amp[i])*.25;
+      var h=Math.max(3,amp[i]*H);var cc=mode==='speaking'?(i%2?'#ff2d55':'#2f7bff'):col;cx.fillStyle=cc;cx.shadowColor=cc;cx.shadowBlur=8;
+      cx.fillRect(i*bw+2,(H-h)/2,bw-4,h);
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
